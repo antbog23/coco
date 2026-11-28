@@ -1,0 +1,145 @@
+diff --git a/secret_lab_ignore/gyrocrypt/kernel/bindings.py b/secret_lab_ignore/gyrocrypt/kernel/bindings.py
+index 9bf9618..1bc3d21 100644
+--- a/secret_lab_ignore/gyrocrypt/kernel/bindings.py
++++ b/secret_lab_ignore/gyrocrypt/kernel/bindings.py
+@@ -1,8 +1,17 @@
+-"""kernel/bindings.py — ctypes bridge to gyrocrypt_native (native.c)."""
++"""kernel/bindings.py — ctypes bridge to gyrocrypt_native.
++
++Two implementations share one C ABI (native.h):
++  * kernel/rust/  memory-safe Rust port (default when cargo or a built DLL exists)
++  * native.c      original C version
++
++Choose with GYROCRYPT_NATIVE=rust | c | auto (default auto: Rust if available,
++else C). See kernel/rust/RUST-PORT.md.
++"""
+ 
+ from __future__ import annotations
+ 
+ import ctypes
++import os
+ import shutil
+ import subprocess
+ import sys
+@@ -11,11 +20,60 @@ from pathlib import Path
+ 
+ _KERNEL_DIR = Path(__file__).resolve().parent
+ _BUILD_DIR = _KERNEL_DIR / "_build"
++_RUST_DIR = _KERNEL_DIR / "rust"
+ _SOURCES = ("native.c",)
+ _U64 = ctypes.c_uint64
+ _U32P = ctypes.POINTER(ctypes.c_uint32)
+ 
+ 
++def _rust_lib_path() -> Path:
++    if sys.platform == "win32":
++        name = "gyrocrypt_native.dll"
++    elif sys.platform == "darwin":
++        name = "libgyrocrypt_native.dylib"
++    else:
++        name = "libgyrocrypt_native.so"
++    return _RUST_DIR / "target" / "release" / name
++
++
++def _rust_needs_rebuild(lib: Path) -> bool:
++    if not lib.is_file():
++        return True
++    lib_m = lib.stat().st_mtime
++    sources = [_RUST_DIR / "Cargo.toml", *(_RUST_DIR / "src").glob("*.rs")]
++    return any(p.stat().st_mtime > lib_m for p in sources if p.is_file())
++
++
++def build_rust(force: bool = False) -> Path:
++    """Build (if needed) and return the Rust library. Needs cargo for a rebuild."""
++    lib = _rust_lib_path()
++    if not force and not _rust_needs_rebuild(lib):
++        return lib
++    cargo = shutil.which("cargo")
++    if cargo is None:
++        if lib.is_file():
++            return lib  # prebuilt library, sources newer but no toolchain
++        raise RuntimeError("gyrocrypt: cargo not found; install Rust (rustup) or set GYROCRYPT_NATIVE=c")
++    cp = subprocess.run(
++        [cargo, "build", "--release", "--manifest-path", str(_RUST_DIR / "Cargo.toml")],
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++    if cp.returncode != 0 or not lib.is_file():
++        raise RuntimeError(f"gyrocrypt Rust build failed.\nSTDOUT:\n{cp.stdout}\nSTDERR:\n{cp.stderr}")
++    return lib
++
++
++def _select_impl() -> str:
++    choice = os.environ.get("GYROCRYPT_NATIVE", "auto").strip().lower()
++    if choice not in ("auto", "rust", "c"):
++        raise ValueError(f"GYROCRYPT_NATIVE must be rust, c or auto (got {choice!r})")
++    if choice == "auto":
++        return "rust" if (shutil.which("cargo") or _rust_lib_path().is_file()) else "c"
++    return choice
++
++
+ def _lib_name() -> str:
+     if sys.platform == "win32":
+         return "gyrocrypt_native.dll"
+@@ -108,11 +166,19 @@ def _lib() -> ctypes.CDLL:
+     with _LIB_LOCK:
+         if _LIB is not None:
+             return _LIB
+-        _LIB = ctypes.CDLL(str(build_native()))
++        impl = _select_impl()
++        path = build_rust() if impl == "rust" else build_native()
++        _LIB = ctypes.CDLL(str(path))
+         _bind(_LIB)
+         return _LIB
+ 
+ 
++def native_impl() -> str:
++    """Which implementation is loaded ('rust' or 'c'); loads it if needed."""
++    lib = _lib()
++    return "rust" if Path(lib._name).resolve().is_relative_to(_RUST_DIR.resolve()) else "c"
++
++
+ def _bind(lib: ctypes.CDLL) -> None:
+     lib.gyroscopic_mul_mod_ladder.restype = _U64
+     lib.gyroscopic_mul_mod_ladder.argtypes = [_U64, _U64, _U64]
+@@ -196,19 +262,26 @@ def exp_mod_ladder_limbs(a: int, x: int, n: int) -> int:
+     aa = int(a) % nn
+     if nn < (1 << 63):
+         return exp_mod_ladder(aa, xx, nn)
++    if xx < 0:
++        raise ValueError("exponent must be non-negative")
+     w = max(2, (nn.bit_length() + 31) // 32)
+-    a_limbs, x_limbs, n_limbs = _int_to_limbs(aa, w), _int_to_limbs(xx, w), _int_to_limbs(nn, w)
+-    out_buf = (ctypes.c_uint32 * w)()
++    # The exponent gets its own width: sizing it to the modulus silently
++    # dropped the high bits of exponents wider than n (fixed 2026-11-28).
++    wx = max(1, (xx.bit_length() + 31) // 32)
++    a_limbs, x_limbs, n_limbs = _int_to_limbs(aa, w), _int_to_limbs(xx, wx), _int_to_limbs(nn, w)
++    # One spare limb: the original C library writes w + 1 limbs when
++    # R mod n == 1 (heap overflow; fixed in the Rust port, see RUST-PORT.md).
++    out_buf = (ctypes.c_uint32 * (w + 1))()
+     ok = int(
+         _lib().gyroscopic_exp_mod_ladder_limbs(
+             (ctypes.c_uint32 * w)(*a_limbs), w,
+-            (ctypes.c_uint32 * w)(*x_limbs), w,
++            (ctypes.c_uint32 * wx)(*x_limbs), wx,
+             (ctypes.c_uint32 * w)(*n_limbs), w,
+             out_buf, w,
+         )
+     )
+     if ok != 0:
+-        return _limbs_to_int(list(out_buf))
++        return _limbs_to_int(list(out_buf)[:w])
+     raise RuntimeError(f"gyroscopic_exp_mod_ladder_limbs failed for {aa}^{xx} mod {nn}")
+ 
+ 
+@@ -317,6 +390,8 @@ def dlp_2d_tensor_mag2_u64(
+ 
+ __all__ = [
+     "build_native",
++    "build_rust",
++    "native_impl",
+     "exp_mod_ladder",
+     "exp_mod_ladder_limbs",
+     "mul_mod_ladder",

@@ -1,0 +1,186 @@
+{
+  "_readme": "Advisories reviewed and accepted for AI Inspector Studio. scripts/security-check.mjs fails on any advisory not listed here and on any entry past review_by. Re-review = re-check the reason still holds, then move the date. Reviewed 2026-11-28.",
+  "npm": [
+    {
+      "id": "GHSA-pfhg-q3qv-9q6r",
+      "package": "@sveltejs/kit",
+      "reason": "Open redirect via use:enhance form actions. Studio is a client-only SPA (adapter-static, ssr=false, no +page.server / form actions / use:enhance). Fix needs kit 3 (vite 8, TS 6).",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "GHSA-27mw-82g8-phjj",
+      "package": "@sveltejs/kit",
+      "reason": "XSS via cache-control header on prerendered pages. Studio prerenders nothing (prerender commented out in src/routes/+layout.js).",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "GHSA-3r8g-jcqq-3p5j",
+      "package": "@sveltejs/kit",
+      "reason": "DoS in remote functions `form`. Studio uses no SvelteKit remote functions; the server is FastAPI.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "GHSA-6cf5-gc4q-fm3x",
+      "package": "@sveltejs/kit",
+      "reason": "query.batch remote-function collision. No remote functions in Studio.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "GHSA-pxg6-pf52-xh8x",
+      "package": "cookie",
+      "reason": "Pulled in by @sveltejs/kit for server-side cookie handling, which a client-only SPA never runs.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "GHSA-6jcc-5g8w-32mx",
+      "package": "i18next (nested under i18next-parser)",
+      "reason": "Dev-only translation extraction tool (npm run i18n:parse) on trusted repo files; the app itself uses i18next 26.7.2, which is fixed. Replace i18next-parser with i18next-cli to clear.",
+      "review_by": "2027-02-28"
+    }
+  ],
+  "npm-desktop": [
+    {
+      "id": "GHSA-g3hv-75wg-m249",
+      "package": "minimatch (electron-builder toolchain)",
+      "reason": "Build-time only DoS with patterns from our own build config; not shipped in the installer. Fix requires an electron-builder major.",
+      "review_by": "2027-02-28"
+    }
+  ],
+  "python": [
+    {
+      "id": "PYSEC-2026-311",
+      "package": "chromadb 1.5.9",
+      "reason": "Studio uses chromadb embedded (PersistentClient, CHROMA_HTTP_HOST empty, enforced by scripts/check-config.mjs). These advisories target the Chroma HTTP server / its RBAC provider, which never runs. No fixed release exists.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "PYSEC-2026-3813",
+      "package": "chromadb 1.5.9",
+      "reason": "Studio uses chromadb embedded (PersistentClient, CHROMA_HTTP_HOST empty, enforced by scripts/check-config.mjs). These advisories target the Chroma HTTP server / its RBAC provider, which never runs. No fixed release exists.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "PYSEC-2026-3814",
+      "package": "chromadb 1.5.9",
+      "reason": "Studio uses chromadb embedded (PersistentClient, CHROMA_HTTP_HOST empty, enforced by scripts/check-config.mjs). These advisories target the Chroma HTTP server / its RBAC provider, which never runs. No fixed release exists.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "PYSEC-2026-3815",
+      "package": "chromadb 1.5.9",
+      "reason": "Studio uses chromadb embedded (PersistentClient, CHROMA_HTTP_HOST empty, enforced by scripts/check-config.mjs). These advisories target the Chroma HTTP server / its RBAC provider, which never runs. No fixed release exists.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "PYSEC-2026-3804",
+      "package": "accelerate 1.13.0",
+      "reason": "Path traversal when loading sharded checkpoints from an untrusted repo. Studio only loads its configured embedding/reranking models and TRUST_REMOTE_CODE is forced off (check-config.mjs). No fixed release exists.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112907",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112908",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112909",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112910",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112911",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112912",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112913",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112915",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112935",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112936",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112938",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112939",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "CVE-2026-112940",
+      "package": "filelock 3.32.7",
+      "reason": "Local-only issues (lock-file permissions / soft-lock races) in the Hugging Face cache under the user profile; need a local attacker. Fixed in filelock 4.x, but unstructured 0.24.1 caps filelock below 4. Re-check when unstructured lifts the cap.",
+      "review_by": "2027-02-28"
+    },
+    {
+      "id": "PYSEC-2026-217",
+      "package": "mariadb 1.1.14 (optional extra)",
+      "reason": "Only in the optional [mariadb] extra, not installed by default (uv sync without extras). Advisory concerns the MariaDB server/Connector-C range; no fixed Python connector release.",
+      "review_by": "2027-02-28"
+    }
+  ],
+  "npm_sources": [
+    {
+      "package": "xlsx",
+      "resolved": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+      "integrity": "sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==",
+      "reason": "SheetJS stopped publishing to npm; npm's xlsx 0.18.5 is vulnerable. Official vendor CDN build, no install scripts, zero deps, hash pinned."
+    }
+  ],
+  "npm_install_scripts": {
+    ".": [
+      "@parcel/watcher",
+      "core-js",
+      "esbuild",
+      "fsevents",
+      "onnxruntime-node",
+      "protobufjs"
+    ],
+    "desktop": [
+      "electron-winstaller"
+    ]
+  }
+}
