@@ -328,3 +328,8 @@ dev/
 /desktop/build/icon.png
 /desktop/build/icon.ico
 /desktop/build/icon.icns
+/evals/
+
+# Local temporary fixtures and screenshots
+/tmp/
+/artifacts/

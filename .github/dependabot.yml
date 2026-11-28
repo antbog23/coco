@@ -16,7 +16,7 @@ updates:
   - package-ecosystem: pip
     directory: '/backend'
     schedule:
-      interval: monthly
+      interval: yearly
     target-branch: dev
     groups:
       backend-requirements:
@@ -43,5 +43,5 @@ updates:
   - package-ecosystem: github-actions
     directory: '/'
     schedule:
-      interval: monthly
+      interval: yearly
     target-branch: dev

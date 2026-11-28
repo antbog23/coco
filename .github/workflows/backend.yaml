@@ -1,8 +1,11 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Backend CI — Python formatting checks via Ruff
+# Backend CI — Python formatting checks via Ruff and lock file check
 # Runs on pushes and PRs to main/dev when backend files change
 # ─────────────────────────────────────────────────────────────────────────────
 name: Python CI
+
+permissions:
+  contents: read
 
 on:
   push:
