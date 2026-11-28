@@ -1,0 +1,2 @@
+# Patches must keep their exact bytes (line endings, binary hunks) for git apply.
+*.patch -text
