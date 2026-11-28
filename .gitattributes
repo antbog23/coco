@@ -47,3 +47,15 @@
 # Misc
 *.env text eol=lf
 *.lock text eol=lf
+# Studio branding: on upstream merges always keep Studio's copy.
+# Needs `git config merge.ours.driver true` (scripts/upstream-sync.mjs fetch sets it).
+static/static/apple-touch-icon.png merge=ours
+static/static/favicon-96x96.png merge=ours
+static/static/favicon.ico merge=ours
+static/static/favicon.svg merge=ours
+static/static/logo.png merge=ours
+static/static/web-app-manifest-192x192.png merge=ours
+static/static/web-app-manifest-512x512.png merge=ours
+backend/open_webui/static/favicon-96x96.png merge=ours
+backend/open_webui/static/favicon.ico merge=ours
+backend/open_webui/static/favicon.svg merge=ours

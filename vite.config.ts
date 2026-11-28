@@ -1,5 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig } from 'vite';
 
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
@@ -7,7 +7,11 @@ const backendTarget = process.env.WEBUI_BACKEND_URL || 'http://127.0.0.1:8081';
 
 export default defineConfig({
 	resolve: {
-		conditions: ['onnxruntime-web-use-extern-wasm']
+		// Vite 6+: a custom `conditions` list replaces the defaults instead of
+		// extending them. Without `...defaultClientConditions` the 'browser'
+		// condition is lost and Svelte resolves to its server build, which
+		// leaves the app stuck on the splash screen (lifecycle_outside_component).
+		conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions]
 	},
 	plugins: [
 		sveltekit(),

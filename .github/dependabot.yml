@@ -1,24 +1,46 @@
 version: 2
+# Version updates open pull requests against `dev`. Turn on
+# "Dependabot security updates" in the repository settings as well: those PRs
+# are opened as soon as an advisory is published, regardless of this schedule.
+# Every PR runs .github/workflows/security.yaml.
 updates:
   - package-ecosystem: uv
     directory: '/'
     schedule:
-      interval: monthly
+      interval: weekly
     target-branch: dev
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: pip
     directory: '/backend'
     schedule:
       interval: monthly
     target-branch: dev
-
-  - package-ecosystem: github-actions
-    directory: '/'
-    schedule:
-      interval: monthly
-    target-branch: dev
+    groups:
+      backend-requirements:
+        update-types: [minor, patch]
 
   - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+    target-branch: dev
+    groups:
+      frontend-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: '/desktop'
+    schedule:
+      interval: weekly
+    target-branch: dev
+    groups:
+      desktop-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
     directory: '/'
     schedule:
       interval: monthly

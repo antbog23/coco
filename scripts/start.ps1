@@ -22,11 +22,26 @@ $script:frontendProcess = $null
 $script:stopping = $false
 
 if (-not (Test-Path -LiteralPath $python)) {
-	throw 'Python environment not found. Run: uv sync --python 3.12 --no-dev --no-install-project'
+	throw 'Python environment not found. Run: uv sync --python 3.12 --no-dev --no-install-project --locked'
 }
 
 if (-not (Test-Path -LiteralPath $envFile)) {
-	Copy-Item (Join-Path $projectRoot '.env.example') $envFile
+	# Same as `node scripts/check-config.mjs --init`: copy the hardened template
+	# and give this install its own random WEBUI_SECRET_KEY.
+	$bytes = New-Object byte[] 48
+	[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+	$secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+	(Get-Content -Raw (Join-Path $projectRoot '.env.example')) -replace "(?m)^WEBUI_SECRET_KEY=.*$", "WEBUI_SECRET_KEY='$secret'" |
+		Set-Content -NoNewline -Encoding utf8 $envFile
+}
+
+# Security settings come from .env (see docs/SECURITY-CONFIG.md). Only when .env
+# does not decide WEBUI_AUTH do we keep the old local-dev default (no login).
+function Set-StudioAuthDefault {
+	if (-not (Select-String -LiteralPath $envFile -Pattern '^\s*WEBUI_AUTH\s*=' -Quiet)) {
+		Write-Warning 'WEBUI_AUTH is not set in .env: starting WITHOUT login. Add WEBUI_AUTH=true to require sign-in.'
+		$env:WEBUI_AUTH = 'False'
+	}
 }
 
 if (Test-Path -LiteralPath $localNode) {
@@ -154,7 +169,7 @@ if ($Mode -eq 'prod') {
 		if ($LASTEXITCODE -ne 0) {
 			throw "Frontend build failed with exit code $LASTEXITCODE"
 		}
-		$env:WEBUI_AUTH = 'False'
+		Set-StudioAuthDefault
 		Set-Location $backendDir
 		& $python -m uvicorn open_webui.main:app --host 127.0.0.1 --port $Port --env-file $envFile
 	}
@@ -169,8 +184,8 @@ Stop-StudioDev -Quiet
 $script:stopping = $false
 Remove-Item -LiteralPath $backendOutLog, $backendErrLog -Force -ErrorAction SilentlyContinue
 
-# Must be set before Start-Process so the backend inherits auth-off for local dev.
-$env:WEBUI_AUTH = 'False'
+# Must run before Start-Process so the backend inherits the auth decision.
+Set-StudioAuthDefault
 
 # File redirects via Start-Process (not PowerShell pipes / cmd /c quoting).
 $backendArgs = @(
