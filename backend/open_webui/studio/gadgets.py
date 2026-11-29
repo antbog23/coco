@@ -36,7 +36,7 @@ async def seed_gadget_tools(owner):
                 continue
             if not await Tools.get_tool_by_id(tool_id):
                 content = (DATA / 'gadgets' / f'{item["id"]}.py').read_text(encoding='utf-8')
-                module, manifest = await load_tool_module_by_id(tool_id, content=content)
+                module, manifest, _source_module = await load_tool_module_by_id(tool_id, content=content)
                 form = ToolForm(
                     id=tool_id,
                     name=item['name'],
@@ -44,7 +44,7 @@ async def seed_gadget_tools(owner):
                     meta=ToolMeta(description=item['description'], manifest=manifest),
                     access_grants=[{'principal_type': 'user', 'principal_id': '*', 'permission': 'read'}],
                 )
-                if not await Tools.insert_new_tool(owner.id, form, get_tool_specs(module)):
+                if not await Tools.insert_new_tool(owner.id, form, get_tool_specs(module), module=module):
                     raise RuntimeError(f'Could not install gadget {tool_id}')
             installed.add(tool_id)
             await Config.upsert({ledger_key: sorted(installed)})

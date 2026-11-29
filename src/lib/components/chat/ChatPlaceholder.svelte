@@ -20,7 +20,6 @@
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
 	import { getChatContext } from '$lib/components/chat/context';
-	import { firstNameOf, getGreeting } from '$lib/utils/greeting';
 
 	const { models: _models, temporary } = getChatContext();
 
@@ -49,10 +48,10 @@
 	$: selectedModelDescription =
 		$config?.license_metadata?.chat_placeholder_description ||
 		resolveLocalizedModelDescription(selectedModel, $i18n.language);
-	// Time-of-day greeting, unless the model (or license) gives the placeholder a description.
-	$: firstName = firstNameOf($user?.name);
-	$: showGreeting = !!firstName && !selectedModelDescription;
-	$: greeting = getGreeting((key, options) => $i18n.t(key, options), firstName);
+	// Studio: a plain greeting without the user's name, unless the model (or license) gives the
+	// placeholder a description.
+	$: showGreeting = !selectedModelDescription;
+	$: greeting = $i18n.t('Hello');
 	// The model's own suggestions come first, then recent chats, then the default suggestions.
 	$: modelSuggestionPrompts =
 		resolveLocalizedModelPromptSuggestions(atSelectedModel, $i18n.language) ??

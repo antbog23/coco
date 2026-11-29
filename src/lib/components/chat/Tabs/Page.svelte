@@ -90,6 +90,8 @@
 		'/workspace/skills': () => import('$lib/components/workspace/Skills.svelte'),
 		'/workspace/skills/create': () => import('$lib/components/workspace/Skills/CreateSkill.svelte'),
 		'/workspace/skills/edit': () => import('$lib/components/workspace/Skills/EditSkill.svelte'),
+		// Studio: glossary of workspace and framework terms, open to every signed-in user.
+		'/workspace/glossary': () => import('$lib/components/workspace/Glossary.svelte'),
 		'/playground': () => import('$lib/components/playground/Chat.svelte'),
 		'/playground/completions': () => import('$lib/components/playground/Completions.svelte'),
 		'/playground/images': () => import('$lib/components/playground/Images.svelte'),
@@ -134,6 +136,7 @@
 		(parts[1] !== 'playground' || $user?.role === 'admin') &&
 		(parts[1] !== 'workspace' ||
 			!parts[2] ||
+			parts[2] === 'glossary' ||
 			(($user?.role === 'admin' || $user?.permissions?.workspace?.[parts[2]]) &&
 				(parts[2] !== 'tools' || $config?.features?.enable_tools)));
 </script>

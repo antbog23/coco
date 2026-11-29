@@ -21,7 +21,6 @@
 		resolveLocalizedPromptSuggestions
 	} from '$lib/utils/localizedContent';
 	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
-	import { firstNameOf, getGreeting } from '$lib/utils/greeting';
 
 	import Suggestions from './Suggestions.svelte';
 	import ContinueFolders from './ContinueFolders.svelte';
@@ -122,10 +121,10 @@
 		$config?.license_metadata?.chat_placeholder_description ||
 		resolveLocalizedModelDescription(selectedModel, $i18n.language);
 
-	// Time-of-day greeting, unless the model (or license) gives the placeholder a description.
-	$: firstName = firstNameOf($user?.name);
-	$: showGreeting = !!firstName && !selectedModelDescription;
-	$: greeting = getGreeting((key, options) => $i18n.t(key, options), firstName);
+	// Studio: a plain greeting without the user's name, unless the model (or license) gives the
+	// placeholder a description.
+	$: showGreeting = !selectedModelDescription;
+	$: greeting = $i18n.t('Hello');
 	// The model's own suggestions come first, then recent chats, then the default suggestions.
 	$: modelSuggestionPrompts =
 		resolveLocalizedModelPromptSuggestions(atSelectedModel, $i18n.language) ??
