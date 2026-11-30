@@ -19,9 +19,6 @@ concurrency:
   group: backend-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-
 jobs:
   # ── Ruff format check across supported Python versions ───────────────────
   format-check:
